@@ -85,6 +85,14 @@ export async function run(api) {
   await api.sleep(200);
   check('觸控「拿/放」按鈕拿番茄', (await ev('return __s.chef.held?.type')) === 'tomato');
 
+  // ---- 點擊操作：真的點螢幕上的格子 ----
+  await ev(`__s.chef.held = null; __s.chef.x = 4.5; __s.chef.z = 3.5; __s.tiles.filter(t => t.type === 'board').forEach(t => t.item = null); return 1`);
+  const tapAt = async (ch, wait) => { const p = await ev(`return __tileScreen('${ch}')`); await api.cdpTouch('touchStart', [{ x: p.x, y: p.y, id: 3 }]); await api.sleep(60); await api.cdpTouch('touchEnd', []); await api.sleep(wait); };
+  await tapAt('L', 2200);
+  check('點生菜箱 → 自己走過去拿', (await ev('return __s.chef.held?.type')) === 'lettuce');
+  await tapAt('C', 3000);
+  check('點砧板 → 放上去並自動切好', (await ev(`return __s.tiles.find(t => t.type === 'board' && t.item)?.item.state`)) === 'chopped');
+
   // ---- 結算 ----
   await ev('__finish(); return 1');
   await api.sleep(3200);

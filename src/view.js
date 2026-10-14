@@ -47,6 +47,32 @@ const hl = new THREE.Group();
 }
 root.add(hl);
 
+// ---------------- 點擊目的地標記 ----------------
+const tapMark = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.38, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff8a3d, transparent: true, opacity: 0.9, depthWrite: false, depthTest: false }));
+tapMark.visible = false; tapMark.renderOrder = 20; // 畫在最上層（不被箱子裡的食材擋住）
+root.add(tapMark);
+let tapTile = null, tapT = 0;
+export function setTapTile(t) { if (t !== tapTile) tapT = 0; tapTile = t; }
+
+/** 螢幕座標 → 格子：先看檯面高度的平面（點到檯面），再看地板平面。 */
+const _ray = new THREE.Raycaster(), _ndc = new THREE.Vector2(), _hit = new THREE.Vector3();
+export function pickTile(sx, sy) {
+  if (!S) return null;
+  _ndc.set(sx / window.innerWidth * 2 - 1, -(sy / window.innerHeight) * 2 + 1);
+  _ray.setFromCamera(_ndc, camera);
+  const at = (y) => {
+    const r = _ray.ray; if (Math.abs(r.direction.y) < 1e-6) return null;
+    const k = (y - r.origin.y) / r.direction.y; if (k < 0) return null;
+    _hit.copy(r.origin).addScaledVector(r.direction, k);
+    const x = Math.floor(_hit.x), z = Math.floor(_hit.z);
+    return (x < 0 || z < 0 || x >= S.w || z >= S.h) ? null : S.tiles[z * S.w + x];
+  };
+  const top = at(H + 0.1);
+  if (top && top.type !== 'floor' && top.type !== 'void') return top;
+  const fl = at(0);
+  return fl && fl.type !== 'void' ? fl : null;
+}
+
 // ---------------- 浮標（DOM：進度條、圖示、警告） ----------------
 const overlayEl = document.getElementById('overlays');
 const pool = [];
@@ -142,6 +168,15 @@ export function updateView(dt, time, hintInfo = null) {
     hl.position.set(tg.x + 0.5, H + (tg.type === 'crate' ? 0.21 : tg.type === 'trash' ? 0.1 : 0.015), tg.z + 0.5);
     hl.userData.mat.opacity = 0.55 + Math.sin(time * 8) * 0.25;
     hl.userData.mat.color.set(tg.fire ? 0xff6040 : 0xffffff);
+  }
+
+  // ---- 點擊目的地 ----
+  tapMark.visible = !!tapTile;
+  if (tapTile) {
+    tapT += dt;
+    tapMark.position.set(tapTile.x + 0.5, tapTile.type === 'floor' ? 0.04 : H + (tapTile.type === 'crate' ? 0.22 : 0.03), tapTile.z + 0.5);
+    const k = 1 + Math.max(0, 0.6 - tapT * 3) + Math.sin(time * 6) * 0.05;
+    tapMark.scale.setScalar(k);
   }
 
   // ---- 每格動態物件 ----

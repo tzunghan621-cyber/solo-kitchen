@@ -7,7 +7,8 @@ config.js   數值：食材、料理、時間、計分             ┐
 levels.js   關卡：地圖字元、菜單、出單節奏、星等       │ 純邏輯，不碰 DOM / Three.js
 sim.js      模擬：createGame / step(state, input, dt) │ → Node 可直接測試、跑機器人
 bot.js      廚師機器人（用跟玩家一樣的 input）        │
-hints.js    情境教學提示                              ┘
+hints.js    情境教學提示                              │
+tap.js      點擊操作：點一格 → 自己走過去做事          ┘
 three-setup.js  renderer、固定鏡頭（fitKitchen）、燈光、自動畫質
 models.js       所有造型（零件 → 合併頂點色幾何）；整間廚房 = 1 個幾何
 view.js         state → 3D：物品同步、廚師動畫、目標框、DOM 浮標（進度條/圖示/提示）
@@ -45,10 +46,10 @@ node tools/balance.mjs 10 7    # 機器人實測第 7 關 → 依建議填 stars
 
 | 工具 | 說明 |
 |---|---|
-| `tools/test-sim.mjs` | Node 單元測試 17 項：地圖、各流程、洗碗與火、計分、碰撞、機器人通關與重播一致、**只照提示做能完成教學** |
+| `tools/test-sim.mjs` | Node 單元測試 19 項：地圖、各流程、洗碗與火、計分、碰撞、機器人通關與重播一致、點擊操作、**只照提示做能完成教學** |
 | `tools/balance.mjs [局數] [關卡]` | 機器人實測每關；`EVERY=3` 量最大產能 |
 | `tools/trace.mjs <關卡> [從秒] [到秒]` | 逐步印機器人的決策與鍋子/盤子狀態（找機器人或規則的 bug） |
-| `tools/verify.mjs` | 瀏覽器端到端 19 項：**真的按鍵盤/觸控**做一份沙拉、衝刺、暫停、搖桿、結算 |
+| `tools/verify.mjs` | 瀏覽器端到端 21 項：**真的按鍵盤/觸控**做一份沙拉、衝刺、暫停、搖桿、點擊格子、結算 |
 | `tools/shots.mjs` / `shot-detail.mjs` / `shot-hint.mjs` | 截圖：標題/遊戲/結算、近看特效與火災、教學提示 |
 | `tools/cdp.mjs` | 瀏覽器工具的執行器（headless Chrome + SwiftShader；`CHROME`、`SCRATCH`、`CDP_PORT`、`WIN=寬,高`） |
 

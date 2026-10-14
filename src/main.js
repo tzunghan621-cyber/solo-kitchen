@@ -7,8 +7,9 @@ import * as THREE from 'three';
 import { renderer, scene, camera, adaptQuality, IS_TOUCH } from './three-setup.js';
 import { createGame, step } from './sim.js';
 import { createBot, botInput } from './bot.js';
-import { buildView, updateView, viewEvent, toScreen } from './view.js';
-import { readInput, onPause, setInputEnabled } from './input.js';
+import { buildView, updateView, viewEvent, toScreen, pickTile, setTapTile } from './view.js';
+import { createTap, tapTo, cancelTap, tapInput, tapActive } from './tap.js';
+import { readInput, onPause, setInputEnabled, onTap } from './input.js';
 import { initAudio, sfx, setMusic, setSizzle, toggleMusic, isMusicOn } from './audio.js';
 import * as HUD from './hud.js';
 import { LEVELS } from './levels.js';
@@ -22,12 +23,13 @@ const DT = 1 / 60;
 document.body.classList.toggle('touch', IS_TOUCH);
 
 let mode = 'title';           // title | menu | count | play | paused | results
-let S = null, levelIdx = 0, bot = null, acc = 0, countT = 0, rushShown = false, warnT = 0, alarmT = 0, sprayT = 0;
+let S = null, levelIdx = 0, bot = null, tap = createTap(), acc = 0, countT = 0, rushShown = false, warnT = 0, alarmT = 0, sprayT = 0;
 
 function load(i, demo = false) {
   levelIdx = i;
   S = createGame(i, demo ? (Math.random() * 1e6) | 0 : (Date.now() & 0xffff));
   bot = demo || BOTPLAY ? createBot() : null;
+  cancelTap(tap);
   buildView(S);
   HUD.clearOrders(); HUD.resetStatus();
   rushShown = false; acc = 0;
@@ -67,6 +69,12 @@ function pause() {
   });
 }
 function resume() { HUD.hideScreen(); mode = 'play'; setInputEnabled(true); setMusic(true, { rushMode: rushShown }); }
+onTap(p => {
+  if (mode !== 'play' || bot) return;
+  if (!p) { cancelTap(tap); return; } // 開始拖曳搖桿
+  const t = pickTile(p.x, p.y);
+  if (t) { tapTo(tap, S, t); sfx('click'); }
+});
 onPause(() => { if (mode === 'play') pause(); else if (mode === 'paused') resume(); });
 document.getElementById('btn-pause').onclick = () => { sfx('click'); pause(); };
 
@@ -147,9 +155,12 @@ function frame(now) {
       acc += dt;
       let first = true;
       const human = mode === 'play' && !bot ? readInput() : null;
+      // 玩家自己動（鍵盤/搖桿/按鈕）→ 取消點擊任務
+      if (human && (Math.hypot(human.mx, human.mz) > 0.15 || human.interact || human.work || human.dash)) cancelTap(tap);
       while (acc >= DT) {
         acc -= DT;
-        const input = bot ? botInput(bot, S, DT) : first ? human : { ...human, interact: false, dash: false };
+        const auto = human && tapActive(tap) ? tapInput(tap, S, DT) : null;
+        const input = bot ? botInput(bot, S, DT) : auto || (first ? human : { ...human, interact: false, dash: false });
         step(S, input, DT);
         first = false;
         if (S.over) break;
@@ -164,6 +175,7 @@ function frame(now) {
     } else if (mode === 'count' || mode === 'paused' || mode === 'results') HUD.updateStatus(S);
     handleEvents();
     ambient(dt);
+    setTapTile(mode === 'play' && tapActive(tap) ? tap.tile : null);
     updateView(dt, now / 1000, mode === 'play' && !bot ? hint(S, IS_TOUCH) : null);
   }
   const t0 = performance.now();
@@ -175,7 +187,7 @@ function frame(now) {
 // 切到背景自動暫停
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') pause(); });
 
-if (DEBUG) Object.assign(window, { __renderer: renderer, __scene: scene, __camera: camera, __startLevel: i => { toIntro(i); startCount(); }, __mode: () => mode, __finish: () => { S.t = S.level.duration - 0.01; } });
+if (DEBUG) Object.assign(window, { __renderer: renderer, __scene: scene, __camera: camera, __startLevel: i => { toIntro(i); startCount(); }, __mode: () => mode, __finish: () => { S.t = S.level.duration - 0.01; }, __tileScreen: (ch) => { const t = S.tiles.find(t => t.ch === ch); return toScreen(t.x + 0.5, t.type === 'crate' ? H + 0.2 : H, t.z + 0.5); } });
 const lv = +params.get('level');
 if (lv >= 1 && lv <= LEVELS.length) toIntro(lv - 1); else toTitle();
 requestAnimationFrame(frame);

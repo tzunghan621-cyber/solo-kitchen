@@ -7,6 +7,7 @@ import { createBot, botInput } from '../src/bot.js';
 import { LEVELS } from '../src/levels.js';
 import { RECIPES, TIME, SCORE } from '../src/config.js';
 import { hint } from '../src/hints.js';
+import { createTap, tapTo, tapInput, tapActive } from '../src/tap.js';
 
 let pass = 0, fail = 0;
 function test(name, fn) {
@@ -185,6 +186,28 @@ test('每關都打得完、有出餐、不會卡住；同 seed 結果相同', ()
     ok(a[2] === 0, `L${i + 1} 卡住 ${a[2]} 次`);
     ok(a[0] >= LEVELS[i].stars[1], `L${i + 1} 機器人 ${a[0]} 分沒到 2 星 ${LEVELS[i].stars[1]}`);
   }
+});
+
+console.log('點擊操作');
+test('只用「點」做一份沙拉：點生菜箱 → 點砧板（自動放上並切好）→ 點盤子 → 點砧板裝盤 → 點出餐口', () => {
+  const s = createGame(0, 2); forceOrder(s, 'salad');
+  const ctl = createTap(), T = ch => s.tiles.find(t => t.ch === ch);
+  const go = (tile) => { tapTo(ctl, s, tile); let n = 0; while (tapActive(ctl) && n++ < 900) step(s, tapInput(ctl, s, DT), DT); ok(!tapActive(ctl), '點擊任務沒結束'); };
+  go(T('L')); eq(s.chef.held?.type, 'lettuce');
+  const b = boards(s)[0]; go(b); eq(b.item?.state, 'chopped', '放上砧板後應該自動切好');
+  go(T('P')); go(b); eq(s.chef.held.parts, ['lettuce_c']);
+  go(T('W')); eq(s.stats.served, 1);
+  const f = s.tiles.find(t => t.type === 'floor' && t.x === 2 && t.z === 1); go(f);
+  eq([Math.floor(s.chef.x), Math.floor(s.chef.z)], [2, 1], '點地板走過去');
+});
+test('點擊：髒盤放進水槽後自動洗完；拿滅火器點火會滅到熄', () => {
+  const s = createGame(4, 2); s.nextOrderAt = 1e9; s.plateHome.n = 0; s.dirtyTile.n = 2;
+  const ctl = createTap(), go = (tile) => { tapTo(ctl, s, tile); let n = 0; while (tapActive(ctl) && n++ < 1200) step(s, tapInput(ctl, s, DT), DT); };
+  go(s.dirtyTile); go(s.tiles.find(t => t.type === 'sink'));
+  eq(s.stats.washed, 2); eq(s.plateHome.n, 2);
+  const st = s.tiles.find(t => t.pot); Object.assign(st.pot, { kind: 'tomato', n: 3, state: 'burnt', t: 0 }); st.fire = true;
+  go(s.tiles.find(t => t.item?.kind === 'ext')); eq(s.chef.held?.kind, 'ext');
+  go(st); ok(!st.fire, '沒滅火');
 });
 
 console.log('教學提示');

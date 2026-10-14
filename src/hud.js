@@ -134,8 +134,8 @@ export function showIntro(i, { onGo, onBack, touch }) {
     <div class="menu">${Object.keys(L.menu).map(r => `<div class="dish"><span class="dish-ic">${RECIPES[r].icon}</span><b>${RECIPES[r].name}</b><span class="dish-steps">${steps(r)} → 🍽️</span><span class="dish-pts">${RECIPES[r].value}</span></div>`).join('')}</div>
     <div class="goal">目標 ${starRow(1)} ${L.stars[0]}　${starRow(2)} ${L.stars[1]}　${starRow(3)} ${L.stars[2]}${bestOf(i) ? `　（最佳 ${bestOf(i)}）` : ''}</div>
     <div class="ctrl">${touch
-      ? '左半邊拖曳移動 · <b>拿/放</b> · 按住 <b>切/洗</b> · <b>衝</b> 衝刺'
-      : '<kbd>WASD</kbd> 移動 · <kbd>Space</kbd> 拿/放 · 按住 <kbd>E</kbd> 切/洗/滅火 · <kbd>Shift</kbd> 衝刺 · <kbd>Esc</kbd> 暫停'}</div>
+      ? '<b>點</b>廚房裡的東西：廚師會自己走過去拿、放、切、洗<br>也可以拖曳當搖桿，配右下按鈕'
+      : '<kbd>WASD</kbd> 移動 · <kbd>Space</kbd> 拿/放 · 按住 <kbd>E</kbd> 切/洗/滅火 · <kbd>Shift</kbd> 衝刺 · <kbd>Esc</kbd> 暫停<br>或用滑鼠<b>點</b>廚房裡的東西：自己走過去做'}</div>
     ${touch && window.innerHeight > window.innerWidth ? '<div class="rotate">📱 把手機轉成橫向，廚房會大很多</div>' : ''}
     <div class="row"><button class="ghost" id="back">← 選關</button><button class="big" id="go">開工！</button></div>`, 'intro-screen');
   b.querySelector('#go').onclick = onGo;

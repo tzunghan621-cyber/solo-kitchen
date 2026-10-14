@@ -1,6 +1,7 @@
 // ============================================================
 //  input.js — 鍵盤 + 觸控（左半邊虛擬搖桿、右邊三顆按鈕）→ { mx, mz, interact, work, dash }。
 //  interact / dash 是「按下的那一下」（邊緣觸發），被 readInput() 讀走後清掉；work 是按住。
+//  點擊：點廚房裡的格子 → 自己走過去做事（tap.js）；拖曳 = 搖桿。
 //  鍵盤：WASD / 方向鍵 移動 · Space / J 拿放 · E / K（按住）切、洗、滅火 · Shift / L 衝刺 · Esc / P 暫停
 // ============================================================
 const keys = new Set();
@@ -9,7 +10,7 @@ let stick = null; // { id, ox, oy, x, y }
 const listeners = { pause: [] };
 export const onPause = fn => listeners.pause.push(fn);
 let enabled = true;
-export function setInputEnabled(v) { enabled = v; if (!v) { keys.clear(); stick = null; workTouch = false; interactQ = dashQ = false; updateStickEl(); } }
+export function setInputEnabled(v) { enabled = v; if (!v) { keys.clear(); stick = null; press = null; workTouch = false; interactQ = dashQ = false; updateStickEl(); } }
 
 addEventListener('keydown', e => {
   if (e.repeat) { if (gameKey(e.code)) e.preventDefault(); return; }
@@ -28,17 +29,28 @@ const gameKey = c => /^(Arrow|Key[WASDJKEL]|Space|Shift)/.test(c);
 const stickEl = document.getElementById('stick'), knobEl = document.getElementById('knob');
 const canvas = document.getElementById('game');
 const R = 52; // 搖桿半徑（px）
+// 點一下 = 點擊移動（tap.js）；按著拖曳 = 虛擬搖桿（觸控）。滑鼠只有點擊。
+let press = null;
+const listenersTap = [];
+export const onTap = fn => listenersTap.push(fn);
 canvas.addEventListener('pointerdown', e => {
-  if (!enabled || e.pointerType === 'mouse' || stick) return;
-  if (e.clientX > window.innerWidth * 0.62) return; // 右邊留給按鈕
-  stick = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY };
+  if (!enabled || press) return;
+  press = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now(), touch: e.pointerType !== 'mouse' };
   canvas.setPointerCapture(e.pointerId);
-  updateStickEl();
 });
-canvas.addEventListener('pointermove', e => { if (stick && e.pointerId === stick.id) { stick.x = e.clientX; stick.y = e.clientY; updateStickEl(); } });
-const endStick = e => { if (stick && e.pointerId === stick.id) { stick = null; updateStickEl(); } };
-canvas.addEventListener('pointerup', endStick);
-canvas.addEventListener('pointercancel', endStick);
+canvas.addEventListener('pointermove', e => {
+  if (!press || e.pointerId !== press.id) return;
+  press.x = e.clientX; press.y = e.clientY;
+  if (!stick && press.touch && Math.hypot(press.x - press.ox, press.y - press.oy) > 14) { stick = press; listenersTap.forEach(f => f(null)); } // 開始拖 → 變搖桿（取消點擊任務）
+  if (stick) updateStickEl();
+});
+const endPress = e => {
+  if (!press || e.pointerId !== press.id) return;
+  if (!stick && enabled && performance.now() - press.t0 < 600) listenersTap.forEach(f => f({ x: press.x, y: press.y }));
+  press = null; stick = null; updateStickEl();
+};
+canvas.addEventListener('pointerup', endPress);
+canvas.addEventListener('pointercancel', endPress);
 function updateStickEl() {
   if (!stickEl) return;
   if (!stick) { stickEl.classList.add('idle'); knobEl.style.transform = ''; return; }

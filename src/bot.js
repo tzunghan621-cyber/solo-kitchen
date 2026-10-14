@@ -12,7 +12,7 @@ import { tileAt, ingKey, plateAccepts, sameParts } from './sim.js';
 
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
-export function createBot() { return { goal: null, path: null, timer: 0, pulse: false, stuck: 0, dist: null }; }
+export function createBot(opts = {}) { return { goal: null, path: null, timer: 0, pulse: false, stuck: 0, dist: null, dash: opts.dash ?? true }; }
 
 /** 每幀呼叫：回傳 input。 */
 export function botInput(bot, s, dt = 1 / 60, decideFn = decide) {
@@ -28,7 +28,7 @@ export function botInput(bot, s, dt = 1 / 60, decideFn = decide) {
     if (!bot.goal) return input;
   }
   const g = bot.goal, c = s.chef;
-  if (!bot.path) bot.path = findPath(s, g.tile);
+  if (!bot.path) bot.path = g.op === 'move' ? findPath(s, g.tile, true) : findPath(s, g.tile);
   if (!bot.path) { bot.goal = null; return input; }
   // 沿路徑走
   while (bot.path.length) {
@@ -38,9 +38,10 @@ export function botInput(bot, s, dt = 1 / 60, decideFn = decide) {
     input.mx = dx / d; input.mz = dz / d;
     if (d < 0.25) { input.mx *= d / 0.25; input.mz *= d / 0.25; }
     // 長直線衝刺
-    if (bot.path.length >= 4 && Math.abs(input.mx) + Math.abs(input.mz) > 0.99 && c.dashCd <= 0) input.dash = true;
+    if (bot.dash && bot.path.length >= 4 && Math.abs(input.mx) + Math.abs(input.mz) > 0.99 && c.dashCd <= 0) input.dash = true;
     return input;
   }
+  if (g.op === 'move') { bot.goal = null; return input; } // 只是走過去
   // 到了：面向目標
   const tx = g.tile.x + 0.5 - c.x, tz = g.tile.z + 0.5 - c.z, td = Math.hypot(tx, tz);
   input.mx = tx / td; input.mz = tz / td;
@@ -82,10 +83,10 @@ function costTo(s, B, t) {
   }
   return best;
 }
-function findPath(s, t) {
+export function findPath(s, t, onto = false) {
   const B = bfs(s);
   let best = -1, bd = Infinity;
-  for (const [dx, dz] of DIRS) {
+  for (const [dx, dz] of onto ? [[0, 0]] : DIRS) {
     const x = t.x + dx, z = t.z + dz;
     if (!floorAt(s, x, z)) continue;
     const k = z * s.w + x;

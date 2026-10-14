@@ -6,7 +6,7 @@
 import { RECIPES } from './config.js';
 
 export function hint(s, touch = false) {
-  const K = touch ? { grab: '「拿/放」', work: '按住「切/洗」' } : { grab: 'Space', work: '按住 E' };
+  const K = touch ? { grab: '點它', work: '點它' } : { grab: 'Space', work: '按住 E' };
   const c = s.chef, h = c.held, id = s.level.id;
   const find = f => s.tiles.find(f);
   const at = (tile, text) => tile ? { tile, text } : null;
@@ -14,7 +14,7 @@ export function hint(s, touch = false) {
   // 火災：任何火災關都提示
   const fire = find(t => t.fire);
   if (fire) {
-    if (h?.kind === 'ext') return at(fire, `對著火 ${K.work}`);
+    if (h?.kind === 'ext') return at(fire, touch ? '點火滅掉它' : `對著火 ${K.work}`);
     const ext = find(t => t.item?.kind === 'ext');
     if (ext) return at(ext, h ? '先放下手上的東西，拿滅火器！' : `拿滅火器！（${K.grab}）`);
     return null;
