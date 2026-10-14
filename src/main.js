@@ -12,7 +12,7 @@ import { readInput, onPause, setInputEnabled } from './input.js';
 import { initAudio, sfx, setMusic, setSizzle, toggleMusic, isMusicOn } from './audio.js';
 import * as HUD from './hud.js';
 import { LEVELS } from './levels.js';
-import { RECIPES } from './config.js';
+import { RECIPES, TIME } from './config.js';
 import { H } from './models.js';
 import { hint } from './hints.js';
 
@@ -117,8 +117,8 @@ function ambient(dt) {
   let pans = 0, danger = false, fire = false;
   for (const t of S.tiles) {
     if (t.pan?.item && t.pan.item.state !== 'burnt') pans++;
-    if (t.pot?.state === 'done' && t.pot.t - 10 > 9 * 0.35) danger = true;
-    if (t.pan?.item?.state === 'cooked' && t.pan.t - 6 > 7 * 0.35) danger = true;
+    if (t.pot?.state === 'done' && t.pot.t - TIME.potCook > TIME.potBurn * 0.35) danger = true;
+    if (t.pan?.item?.state === 'cooked' && t.pan.t - TIME.panCook > TIME.panBurn * 0.35) danger = true;
     if (t.fire) fire = true;
   }
   setSizzle(pans);

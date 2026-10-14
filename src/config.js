@@ -25,23 +25,23 @@ export const PART_ICON = {
 
 /** 料理：parts = 盤子上要剛好有的零件；value = 基本分；patience = 客人等幾秒。 */
 export const RECIPES = {
-  salad:     { name: '生菜沙拉', icon: '🥗', parts: ['lettuce_c'], value: 14, patience: 50 },
-  salad2:    { name: '番茄沙拉', icon: '🥗', parts: ['lettuce_c', 'tomato_c'], value: 22, patience: 55 },
-  soup_t:    { name: '番茄湯', icon: '🍲', parts: ['soup_tomato'], value: 28, patience: 75 },
-  soup_o:    { name: '洋蔥湯', icon: '🍲', parts: ['soup_onion'], value: 28, patience: 75 },
-  soup_m:    { name: '蘑菇湯', icon: '🍲', parts: ['soup_mushroom'], value: 28, patience: 75 },
-  burger:    { name: '漢堡', icon: '🍔', parts: ['bread', 'patty'], value: 26, patience: 70 },
-  burger_l:  { name: '生菜漢堡', icon: '🍔', parts: ['bread', 'patty', 'lettuce_c'], value: 36, patience: 80 },
-  burger_lt: { name: '豪華漢堡', icon: '🍔', parts: ['bread', 'patty', 'lettuce_c', 'tomato_c'], value: 46, patience: 90 },
+  salad:     { name: '生菜沙拉', icon: '🥗', parts: ['lettuce_c'], value: 14, patience: 65 },
+  salad2:    { name: '番茄沙拉', icon: '🥗', parts: ['lettuce_c', 'tomato_c'], value: 22, patience: 72 },
+  soup_t:    { name: '番茄湯', icon: '🍲', parts: ['soup_tomato'], value: 28, patience: 98 },
+  soup_o:    { name: '洋蔥湯', icon: '🍲', parts: ['soup_onion'], value: 28, patience: 98 },
+  soup_m:    { name: '蘑菇湯', icon: '🍲', parts: ['soup_mushroom'], value: 28, patience: 98 },
+  burger:    { name: '漢堡', icon: '🍔', parts: ['bread', 'patty'], value: 26, patience: 91 },
+  burger_l:  { name: '生菜漢堡', icon: '🍔', parts: ['bread', 'patty', 'lettuce_c'], value: 36, patience: 104 },
+  burger_lt: { name: '豪華漢堡', icon: '🍔', parts: ['bread', 'patty', 'lettuce_c', 'tomato_c'], value: 46, patience: 117 },
 };
 
 /** 時間（秒）。被動（鍋、煎台）會自己進行；主動（切、洗、滅火）要按住。 */
 export const TIME = {
   potCook: 10,     // 3 份食材下鍋後煮多久
-  potBurn: 9,      // 煮好後再放多久會燒焦
+  potBurn: 13,     // 煮好後再放多久會燒焦
   panCook: 6,      // 肉排煎熟
-  panBurn: 7,      // 煎熟後再放多久會焦
-  ignite: 4,       // 燒焦後再放多久起火（只有開放「火災」的關卡）
+  panBurn: 10,     // 煎熟後再放多久會焦
+  ignite: 6,       // 燒焦後再放多久起火（只有開放「火災」的關卡）
   fireSpread: 7,   // 火多久蔓延到旁邊的檯面
   extinguish: 0.9, // 對著一格火按住多久會滅
   wash: 1.4,       // 洗一個盤子
@@ -50,7 +50,7 @@ export const TIME = {
 
 /** 廚師移動。單位：格/秒。 */
 export const CHEF = {
-  speed: 4.3,
+  speed: 4.6,
   radius: 0.32,
   dashSpeed: 11,
   dashTime: 0.15,
@@ -59,4 +59,4 @@ export const CHEF = {
 };
 
 /** 計分。小費 = round(tipMax × 剩餘耐心比例) × 連擊倍率；過期扣分並中斷連擊。 */
-export const SCORE = { tipMax: 8, streakMax: 4, expire: -10 };
+export const SCORE = { tipMax: 8, streakMax: 4, expire: -6 };

@@ -334,8 +334,8 @@ function addOrder(s) {
   if (s.level.firstOrders && s.orderSeq < s.level.firstOrders.length) recipe = s.level.firstOrders[s.orderSeq]; // 教學關：前幾張固定
   const P = RECIPES[recipe].patience;
   s.orders.push({ id: ++s.orderSeq, recipe, patience: P, left: P, born: s.t });
-  // 越接近結束出單越快：間隔從 ×1.15 漸變到 ×0.8（尾段的忙亂是故意的）
-  const ramp = 1.15 - 0.35 * Math.min(1, s.t / s.level.duration);
+  // 越接近結束出單越快：間隔從 ×1.3 漸變到 ×0.9（尾段的忙亂是故意的）
+  const ramp = 1.3 - 0.4 * Math.min(1, s.t / s.level.duration);
   s.nextOrderAt = s.t + s.level.orderEvery * ramp * (0.85 + s.rand() * 0.3);
   ev(s, 'order', { recipe });
 }
