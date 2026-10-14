@@ -57,7 +57,7 @@ export function createGame(levelIndex = 0, seed = 1) {
   const s = {
     level: L, levelIndex, w, h, t: 0, over: false, rand: rng(seed * 7919 + levelIndex + 1), nextId: 1,
     tiles: [], chef: null, orders: [], nextOrderAt: 2, orderSeq: 0,
-    returns: [], score: 0, streak: 0, stats: { served: 0, expired: 0, burnt: 0, fires: 0, tips: 0 },
+    returns: [], score: 0, streak: 0, stats: { served: 0, expired: 0, burnt: 0, fires: 0, tips: 0, washed: 0 },
     events: [], menuKeys: Object.keys(L.menu),
   };
   for (let z = 0; z < h; z++) for (let x = 0; x < w; x++) {
@@ -263,7 +263,7 @@ function work(s, dt) {
     const before = t.wash;
     t.wash += dt / TIME.wash;
     if (Math.floor(before * 3) !== Math.floor(t.wash * 3)) ev(s, 'scrub', { x: t.x, z: t.z });
-    if (t.wash >= 1) { t.wash = 0; t.n--; s.plateHome.n++; ev(s, 'washed', { x: t.x, z: t.z }); }
+    if (t.wash >= 1) { t.wash = 0; t.n--; s.plateHome.n++; s.stats.washed++; ev(s, 'washed', { x: t.x, z: t.z }); }
   }
 }
 
@@ -331,6 +331,7 @@ function addOrder(s) {
   const total = keys.reduce((a, k) => a + menu[k], 0);
   let r = s.rand() * total, recipe = keys[0];
   for (const k of keys) { r -= menu[k]; if (r <= 0) { recipe = k; break; } }
+  if (s.level.firstOrders && s.orderSeq < s.level.firstOrders.length) recipe = s.level.firstOrders[s.orderSeq]; // 教學關：前幾張固定
   const P = RECIPES[recipe].patience;
   s.orders.push({ id: ++s.orderSeq, recipe, patience: P, left: P, born: s.t });
   // 越接近結束出單越快：間隔從 ×1.15 漸變到 ×0.8（尾段的忙亂是故意的）

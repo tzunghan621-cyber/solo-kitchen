@@ -48,9 +48,10 @@ export const FX = {
   dust(x, z) { for (let i = 0; i < 6; i++) emit({ x: x + R(0.3), y: 0.08, z: z + R(0.3), vx: R(1.6), vy: 0.3, vz: R(1.6), life: 0.5, size: 0.16, grow: 0.3, color: 0xe8dcc8, alpha: 0.7, drag: 0.9 }); },
   stars(x, y, z, n = 14) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28; emit({ x, y, z, vx: Math.cos(a) * 2.2, vy: 1.5 + Math.random() * 2, vz: Math.sin(a) * 2.2, life: 0.8, size: 0.13, color: [0xffd84a, 0xffffff, 0x7fe0a0][i % 3], add: true, grav: -5, drag: 0.93 }); } },
   flame(x, y, z) {
-    emit({ x: x + R(0.6), y, z: z + R(0.6), vy: 1.2 + Math.random(), vx: R(0.3), life: 0.6, size: 0.32, grow: -0.4, color: Math.random() < 0.5 ? 0xff7a20 : 0xffc040, add: true });
+    emit({ x: x + R(0.7), y, z: z + R(0.7), vy: 1.4 + Math.random() * 1.2, vx: R(0.3), life: 0.7, size: 0.5, grow: -0.3, color: Math.random() < 0.5 ? 0xff7a20 : 0xffc040, add: true });
     if (Math.random() < 0.3) FX.smoke(x, y + 0.6, z);
   },
+  glow(x, y, z) { emit({ x, y, z, life: 0.25, size: 1.6, color: 0xff6a10, alpha: 0.35, add: true }); },
   foam(x, y, z, fx, fz) { for (let i = 0; i < 3; i++) emit({ x, y, z, vx: fx * 3 + R(0.8), vy: R(0.6), vz: fz * 3 + R(0.8), life: 0.5, size: 0.14, grow: 0.5, color: 0xf2f6ff, alpha: 0.8, drag: 0.92 }); },
   sparkle(x, y, z) { emit({ x: x + R(0.3), y: y + Math.random() * 0.2, z: z + R(0.3), vy: 0.5, life: 0.6, size: 0.1, color: 0xfff6c0, add: true }); },
 };

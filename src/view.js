@@ -32,6 +32,7 @@ chef.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
 const chefShadow = new THREE.Mesh(new THREE.CircleGeometry(0.3, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.15, depthWrite: false }));
 chefShadow.position.y = 0.03;
 chef.add(chefShadow);
+chef.scale.setScalar(1.2);
 root.add(chef);
 const anim = { yaw: 0, phase: 0, squash: 0, lastX: 0, lastZ: 0, work: 0 };
 
@@ -104,7 +105,7 @@ const ingColor = { tomato: 0xe8453a, lettuce: 0x86c95a, onion: 0xf0dcea, mushroo
 const handPos = new THREE.Vector3();
 let flameAcc = 0;
 
-export function updateView(dt, time) {
+export function updateView(dt, time, hintInfo = null) {
   const s = S; if (!s) return;
   const c = s.chef;
   // ---- 廚師 ----
@@ -191,13 +192,15 @@ export function updateView(dt, time) {
   for (const t of S.tiles) {
     const gx = t.x + 0.5, gz = t.z + 0.5;
     if (t.fire) {
-      if (flameTick) { FX.flame(gx, H + 0.1, gz); FX.flame(gx, H + 0.1, gz); }
+      if (flameTick) { FX.flame(gx, H + 0.1, gz); FX.flame(gx, H + 0.1, gz); FX.flame(gx, H + 0.25, gz); }
+      if (Math.random() < dt * 20) FX.glow(gx, H + 0.3, gz);
       if (t.ext > 0) overlay(gx, H + 0.9, gz, bar(t.ext, 'wash'));
     }
     if (t.type === 'board' && t.item?.kind === 'ing' && t.item.chop > 0 && t.item.state === 'raw') overlay(gx, H + 0.55, gz, bar(t.item.chop, 'chop'));
     if (t.item?.kind === 'plate' && t.item.parts.length) overlay(gx, H + 0.55, gz, plateIcons(t.item.parts), 'mini');
   }
-  if (c.held?.kind === 'plate' && c.held.parts.length) overlay(c.x, 1.45, c.z, plateIcons(c.held.parts), 'mini');
+  if (c.held?.kind === 'plate' && c.held.parts.length) overlay(c.x, 1.55, c.z, plateIcons(c.held.parts), 'mini');
+  if (hintInfo?.tile) { const t = hintInfo.tile; overlay(t.x + 0.5, H + (t.type === 'crate' ? 0.75 : 0.6), t.z + 0.5, `<div class="hint-txt">${hintInfo.text}</div><div class="hint-arrow">▼</div>`, 'hint'); }
   if (c.held?.kind === 'ext' && c.working && tg?.fire) FX.foam(handPos.x, handPos.y, handPos.z, c.fx, c.fz);
   for (let i = poolUsed; i < pool.length; i++) if (pool[i].style.display !== 'none') pool[i].style.display = 'none';
 

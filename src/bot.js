@@ -15,7 +15,7 @@ const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 export function createBot() { return { goal: null, path: null, timer: 0, pulse: false, stuck: 0, dist: null }; }
 
 /** 每幀呼叫：回傳 input。 */
-export function botInput(bot, s, dt = 1 / 60) {
+export function botInput(bot, s, dt = 1 / 60, decideFn = decide) {
   const input = { mx: 0, mz: 0, interact: false, work: false, dash: false };
   if (s.over) return input;
   if (bot.goal) {
@@ -23,7 +23,7 @@ export function botInput(bot, s, dt = 1 / 60) {
     if (bot.timer > 8) { bot.goal = null; bot.stuck++; } // 卡住保險
   }
   if (!bot.goal) {
-    bot.goal = decide(s);
+    bot.goal = decideFn(s);
     bot.timer = 0; bot.path = null;
     if (!bot.goal) return input;
   }

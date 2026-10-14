@@ -14,6 +14,7 @@ import * as HUD from './hud.js';
 import { LEVELS } from './levels.js';
 import { RECIPES } from './config.js';
 import { H } from './models.js';
+import { hint } from './hints.js';
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug'), BOTPLAY = params.has('bot');
@@ -163,7 +164,7 @@ function frame(now) {
     } else if (mode === 'count' || mode === 'paused' || mode === 'results') HUD.updateStatus(S);
     handleEvents();
     ambient(dt);
-    updateView(dt, now / 1000);
+    updateView(dt, now / 1000, mode === 'play' && !bot ? hint(S, IS_TOUCH) : null);
   }
   const t0 = performance.now();
   renderer.render(scene, camera);

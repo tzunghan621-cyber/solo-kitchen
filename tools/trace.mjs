@@ -1,3 +1,5 @@
+// trace.mjs — 逐步印出機器人在某關的決策與狀態（除錯/調平衡用）。
+// node tools/trace.mjs <關卡1~6> [從第幾秒] [到第幾秒]　環境變數：SEED、EVERY（覆寫出單間隔）
 import { createGame, step } from '../src/sim.js';
 import { createBot, botInput } from '../src/bot.js';
 import { LEVELS } from '../src/levels.js';

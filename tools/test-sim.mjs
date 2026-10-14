@@ -6,6 +6,7 @@ import { createGame, step, tileAt, starsFor } from '../src/sim.js';
 import { createBot, botInput } from '../src/bot.js';
 import { LEVELS } from '../src/levels.js';
 import { RECIPES, TIME, SCORE } from '../src/config.js';
+import { hint } from '../src/hints.js';
 
 let pass = 0, fail = 0;
 function test(name, fn) {
@@ -183,6 +184,23 @@ test('每關都打得完、有出餐、不會卡住；同 seed 結果相同', ()
     ok(a[1] >= 5, `L${i + 1} 只出了 ${a[1]} 份`);
     ok(a[2] === 0, `L${i + 1} 卡住 ${a[2]} 次`);
     ok(a[0] >= LEVELS[i].stars[1], `L${i + 1} 機器人 ${a[0]} 分沒到 2 星 ${LEVELS[i].stars[1]}`);
+  }
+});
+
+console.log('教學提示');
+test('只照著提示箭頭做（不看別的）就能完成教學：第 1 關出 2 份、第 2 關出湯、第 3 關洗碗、第 4 關出漢堡', () => {
+  // 「只會看提示的玩家」：走到提示的格子；提示是「按住 E…」就按住直到提示改變，否則按一下拿/放
+  const follower = s => {
+    const h = hint(s); if (!h) return null;
+    if (h.text.includes('按住 E')) return { tile: h.tile, op: 'work', done: s2 => { const n = hint(s2); return !n || n.text !== h.text || n.tile !== h.tile; } };
+    return { tile: h.tile, op: 'interact' };
+  };
+  const goals = { 0: s => s.stats.served >= 2, 1: s => s.stats.served >= 1, 2: s => s.stats.washed >= 1, 3: s => s.stats.served >= 1 };
+  for (const [li, done] of Object.entries(goals)) {
+    const s = createGame(+li, 5), b = createBot();
+    if (+li === 2) { s.plateHome.n = 0; s.dirtyTile.n = 2; } // 第 3 關：直接從「沒盤子、有髒盤」開始
+    while (!s.over && !done(s) && s.t < 120) { step(s, botInput(b, s, DT, follower), DT); s.events.length = 0; }
+    ok(done(s), `L${+li + 1} 照提示做沒完成（t=${s.t.toFixed(0)}，出餐 ${s.stats.served}，洗 ${s.stats.washed}，提示「${hint(s)?.text}」）`);
   }
 });
 
