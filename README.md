@@ -1,5 +1,7 @@
 # 一人廚房 Solo Kitchen
 
+線上玩：https://solo-kitchen.vercel.app
+
 瀏覽器裡的 3D 料理遊戲：**整間餐廳只有你一個人**——切菜、煮湯、煎肉、洗碗、滅火。
 Three.js + 原生 ES modules，無 build、無後端；所有運算在玩家的瀏覽器裡跑（Vercel 只是靜態入口）。
 

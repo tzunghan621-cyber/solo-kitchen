@@ -62,6 +62,7 @@ WIN=1280,720 node tools/cdp.mjs "http://127.0.0.1:8780/index.html?debug=1&unlock
 
 ## 部署
 
+正式站：https://solo-kitchen.vercel.app （Vercel 專案 `solo-kitchen`）。
 純靜態：`.vercelignore` 讓部署只上傳 `index.html` + `src/`。本 repo 沒有 git remote，主分支 `master`。
 ```bash
 vercel --prod
