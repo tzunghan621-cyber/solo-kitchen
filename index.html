@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>一人廚房 Solo Kitchen</title>
+<meta name="description" content="一個人經營整間餐廳：切菜、煮湯、煎肉、洗碗、滅火。瀏覽器 3D 料理遊戲。">
+<link rel="stylesheet" href="./src/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body class="menu">
+<canvas id="game"></canvas>
+<div id="ui">
+  <!-- 左上：訂單小卡 -->
+  <div id="orders"></div>
+  <!-- 右上：時間 / 分數 -->
+  <div id="status" class="panel">
+    <div id="timer">0:00</div>
+    <div id="score">0</div>
+    <div id="mini-stars"></div>
+    <div id="next-star"></div>
+    <div id="streak"></div>
+  </div>
+  <button id="btn-pause" class="round" title="暫停（Esc）">⏸</button>
+  <!-- 3D 浮標：進度條、鍋子內容、警告 -->
+  <div id="overlays"></div>
+  <div id="popups"></div>
+  <div id="banner"></div>
+  <!-- 觸控：搖桿 + 按鈕 -->
+  <div id="stick" class="idle"><div id="knob"></div></div>
+  <div id="touch-buttons">
+    <button id="btn-dash">衝</button>
+    <button id="btn-work">切/洗</button>
+    <button id="btn-grab">拿/放</button>
+  </div>
+  <div id="keys-hint"><kbd>WASD</kbd> 移動　<kbd>Space</kbd> 拿/放　按住 <kbd>E</kbd> 切・洗・滅火　<kbd>Shift</kbd> 衝刺　<kbd>Esc</kbd> 暫停</div>
+  <!-- 各畫面：標題 / 選關 / 說明 / 結算 / 暫停 -->
+  <div id="screen" class="hidden"><div id="screen-box"></div></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

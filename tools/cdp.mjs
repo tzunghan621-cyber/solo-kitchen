@@ -65,7 +65,7 @@ async function main() {
     '--no-sandbox', '--disable-gpu-sandbox',
     `--user-data-dir=${USERDATA}`,
     `--remote-debugging-port=${PORT}`,
-    '--window-size=900,1400',
+    '--window-size=' + (process.env.WIN || '900,1400'),
     'about:blank',
   ], { stdio: 'ignore', detached: true });
   chrome.unref();
