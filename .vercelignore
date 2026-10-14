@@ -1,0 +1,5 @@
+# 部署只需要 index.html + src/（純靜態，three.js 走 CDN）
+tools
+docs
+*.md
+package.json
